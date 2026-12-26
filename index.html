@@ -92,6 +92,32 @@ body[data-tema=cahaya]{--bg:#f4f0ff;--card:#ffffffdd;--ink:#2c2550;--line:#d8d0f
 body[data-tema=cahaya]::before{background-image:radial-gradient(circle at 25% 30%,#ffd1dc 0,#0000 30%),radial-gradient(circle at 75% 40%,#bde7ff 0,#0000 32%),radial-gradient(circle at 50% 80%,#fff0a8 0,#0000 30%);background-size:700px 700px;animation:glow 12s ease-in-out infinite alternate}
 body[data-tema=permen]{--bg:#ffeef5;--card:#fff;--ink:#57223c;--line:#f4c6da;--accent:#b8376f;--soft:#ffdbe9;color:var(--ink);background:var(--bg)}
 body[data-tema=permen]::before{background-image:radial-gradient(circle,#ffc1d8 14px,#0000 15px);background-size:90px 90px}
+body[data-tema]:not([data-tema=""]){color:var(--ink);background:var(--bg)}
+body[data-tema=pantai]{--bg:#fdf0d2;--card:#fffdf6;--ink:#4a3a16;--line:#e8d5a4;--accent:#0b7f8c;--soft:#cfeef0}
+body[data-tema=pantai]::before{background-image:radial-gradient(ellipse 60px 14px at 30% 30%,#8fd8e0 98%,#0000),radial-gradient(3px 3px at 70% 70%,#d9b872 98%,#0000)}
+body[data-tema=senja]{--bg:#ffd9b8;--card:#fff6ee;--ink:#4a2133;--line:#f0b99a;--accent:#b34a3c;--soft:#ffdccb}
+body[data-tema=senja]::before{background-image:radial-gradient(circle at 60% 30%,#ffb347 0 30px,#ff8c6955 50px,#0000 100px);background-size:520px 520px;animation:glow 14s ease-in-out infinite alternate}
+body[data-tema=salju]{--bg:#b9d3ea;--card:#fff;--ink:#173552;--line:#c5daee;--accent:#2a6aa8;--soft:#dcebf8}
+body[data-tema=salju]::before{background-image:radial-gradient(4px 4px at 20% 30%,#fff 98%,#0000),radial-gradient(3px 3px at 70% 60%,#fff 98%,#0000),radial-gradient(5px 5px at 45% 85%,#fff 98%,#0000);animation:fall 14s linear infinite}
+body[data-tema=hujan]{--bg:#cfdbe3;--card:#f8fbfc;--ink:#22343f;--line:#b8c9d4;--accent:#356b85;--soft:#d9e8f0}
+body[data-tema=hujan]::before{background-image:radial-gradient(ellipse 2px 12px at 25% 40%,#5d93b5 98%,#0000),radial-gradient(ellipse 2px 9px at 75% 80%,#5d93b5 98%,#0000);background-size:90px 180px;animation:fall 3s linear infinite}
+body[data-tema=balon]{--bg:#d8f0ff;--card:#fff;--ink:#22405a;--line:#bfdff2;--accent:#c0455e;--soft:#ffe1e7}
+body[data-tema=balon]::before{background-image:radial-gradient(ellipse 16px 20px at 25% 35%,#ff8a9a 98%,#0000),radial-gradient(ellipse 14px 18px at 75% 70%,#ffd25c 98%,#0000),radial-gradient(ellipse 12px 16px at 60% 15%,#8fd18a 98%,#0000);animation:rise 18s linear infinite}
+body[data-tema=pelangi]{--bg:#fff8f0;--card:#ffffffee;--ink:#38304f;--line:#e6dced;--accent:#7a4fb5;--soft:#eee3fa}
+body[data-tema=pelangi]::before{background-image:repeating-linear-gradient(135deg,#ffc2c2 0 30px,#ffe0b3 30px 60px,#fff5b8 60px 90px,#ccefc2 90px 120px,#c5e4ff 120px 150px,#e3d0ff 150px 180px);background-size:auto;animation:glow 16s ease-in-out infinite alternate}
+body[data-tema=confetti]{--bg:#fffaf2;--card:#fff;--ink:#33334d;--line:#e8e0d2;--accent:#c0447a;--soft:#fde3ee}
+body[data-tema=confetti]::before{background-image:radial-gradient(ellipse 8px 4px at 20% 30%,#ff5d73 98%,#0000),radial-gradient(ellipse 4px 8px at 70% 55%,#3fa7ff 98%,#0000),radial-gradient(5px 5px at 45% 85%,#ffbe2e 98%,#0000),radial-gradient(4px 4px at 85% 15%,#4cc46a 98%,#0000);animation:fall 12s linear infinite}
+body[data-tema=aurora]{--bg:#081b2b;--card:#122c40;--ink:#eafff8;--line:#2f5a6b;--accent:#6ff0c0;--soft:#1d5250}
+body[data-tema=aurora]::before{background-image:radial-gradient(ellipse at 30% 30%,#2bdc9a66 0,#0000 40%),radial-gradient(ellipse at 70% 55%,#7a5cff66 0,#0000 40%);background-size:900px 600px;animation:glow 10s ease-in-out infinite alternate}
+body[data-tema=hutan]{--bg:#10281c;--card:#1b3d2b;--ink:#effbe9;--line:#3d6a4b;--accent:#b7e36b;--soft:#34592f}
+body[data-tema=hutan]::before{background-image:radial-gradient(3px 3px at 30% 40%,#f6ff8f 98%,#0000),radial-gradient(2px 2px at 75% 75%,#f6ff8f 98%,#0000);animation-duration:25s}
+body[data-tema=sawah]{--bg:#e8f5c8;--card:#fffef5;--ink:#31441a;--line:#d2e29c;--accent:#5d7d14;--soft:#e4f0b8}
+body[data-tema=sawah]::before{background-image:repeating-linear-gradient(0deg,#0000 0 40px,#cde58a 40px 52px),radial-gradient(ellipse 3px 10px at 50% 30%,#d9a92e 98%,#0000);background-size:auto,60px 52px;animation:none}
+body[data-tema=kotak]{--bg:#f3f6ff;--card:#fff;--ink:#27325a;--line:#d5ddf5;--accent:#4a63b8;--soft:#e0e7ff}
+body[data-tema=kotak]::before{background-image:conic-gradient(#dfe7ff 25%,#0000 0 50%,#ffe3ee 0 75%,#0000 0);background-size:80px 80px;animation-duration:30s}
+body[data-tema=garis]{--bg:#fffdf4;--card:#fff;--ink:#3d3320;--line:#ecdfb8;--accent:#a8610a;--soft:#ffedc2}
+body[data-tema=garis]::before{background-image:repeating-linear-gradient(45deg,#ffe9a6 0 20px,#0000 20px 40px);background-size:auto}
+@keyframes fall{to{transform:translateY(180px)}}
 @keyframes drift{to{transform:translate(180px,180px)}}
 @keyframes rise{to{transform:translateY(-180px)}}
 @keyframes glow{to{transform:translate(12%,8%) scale(1.15)}}
@@ -273,7 +299,7 @@ const LG=()=>(CFG.v&&CFG.v.lang)||'en';
 const word=n=>{const l=LG();if(l==='en')return n;const k=cat==='Buah'&&W[n+' fruit']?n+' fruit':n;return W[k]?W[k][l]:n};
 const tx=(k,n,d)=>{const t=(CFG.v&&CFG.v[k])||(SEN[LG()]&&SEN[LG()][k]);return t?t.split('{nama}').join(word(n)):d};
 const COL={navy:'#0b2a6f','sky blue':'#6ec6f0',turquoise:'#30d5c8',cyan:'#00e5ff',teal:'#00796b',lime:'#aeea00',olive:'#808000',maroon:'#800000',crimson:'#c2103a',coral:'#ff7f50',salmon:'#fa8072',gold:'#e0b000',silver:'#c0c0c0',beige:'#f0e4c2',khaki:'#c3b091',lavender:'#c9b6f2',violet:'#8f5bd6',indigo:'#3f2a9d',magenta:'#e6007e',peach:'#ffcba4',mint:'#a8e6cf'};
-const THEMES={'':'Terang',angkasa:'Angkasa',malam:'Malam',laut:'Bawah laut',alam:'Alam',cahaya:'Cahaya bergerak',permen:'Permen'};
+const THEMES={'':'Terang',angkasa:'Angkasa',malam:'Malam',laut:'Bawah laut',alam:'Alam',cahaya:'Cahaya bergerak',permen:'Permen',pantai:'Pantai',senja:'Senja',salju:'Salju turun',hujan:'Hujan',balon:'Balon terbang',pelangi:'Pelangi',confetti:'Konfeti',aurora:'Aurora',hutan:'Hutan malam',sawah:'Sawah',kotak:'Kotak pastel',garis:'Garis ceria'};
 function play(){
  stop();
  if(round===total)return done();
