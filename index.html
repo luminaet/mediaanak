@@ -186,7 +186,20 @@ let CFG={title:'Tebak Yuk!',theme:{},menus:[],hidden:[]},login=false,db;
 const BASE={...SND},CATS=['Hewan','Kendaraan','Buah','Pohon','Bangunan'];
 const clean=s=>s.replace(/[<>&"'`:]/g,'').trim().slice(0,30);
 const store=(mode,f)=>new Promise((ok,no)=>{const t=db.transaction('s',mode),r=f(t.objectStore('s'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no});
-async function save(){try{await store('readwrite',s=>s.put({CFG,MY},'data'));return true}catch(e){return false}}
+const local=()=>store('readwrite',s=>s.put({CFG,MY},'data'));
+async function save(){CFG.t=Date.now();try{await local();push();return true}catch(e){return false}}
+let pt;
+function push(){clearTimeout(pt);pt=setTimeout(()=>{if(!CFG.drive)return;const {drive,synced,...c}=CFG;fetch(drive,{method:'POST',mode:'no-cors',body:JSON.stringify({state:{CFG:c,MY}})}).catch(()=>{})},1500)}
+async function pull(){
+ if(!CFG.drive)return 'Link belum diisi.';
+ try{const url=CFG.drive,r=await(await fetch(url+'?t='+Date.now())).json();let send=false;
+  if(!r.CFG)send=true;
+  else if(!CFG.synced){const names=MY.map(m=>m.n);MY=r.MY.filter(m=>!names.includes(m.n)).concat(MY);CFG={...CFG,...r.CFG,menus:[...new Set([...(r.CFG.menus||[]),...CFG.menus])],hidden:[...new Set([...(r.CFG.hidden||[]),...CFG.hidden])],rec:{...r.CFG.rec,...CFG.rec}};send=true}
+  else if((r.CFG.t||0)>(CFG.t||0)){CFG={...r.CFG};MY=r.MY}
+  else if((CFG.t||0)>(r.CFG.t||0))send=true;
+  CFG.drive=url;CFG.synced=true;if(send)CFG.t=Date.now();await local();if(send)push();apply();
+  return 'Tersambung. '+MY.length+' foto buatan Anda.'}catch(e){return 'Drive tidak bisa dibaca. Periksa link, kode skrip, dan deployment.'}
+}
 const NL={};
 function loadNarr(l){if(NL[l])return;NL[l]=1;window.NARR=VOICE;const s=document.createElement("script");s.src="narator-"+l+".js";s.onerror=()=>{NL[l]=0};document.body.append(s)}
 function apply(){
@@ -208,6 +221,7 @@ async function init(){
   const d=await store('readonly',s=>s.get('data'));
   if(d){CFG=d.CFG;MY=d.MY}}catch(e){}
  apply();home();
+ if(CFG.drive)pull().then(()=>{if(app.querySelector&&app.querySelector('h3'))home()});
 }
 const $=i=>document.getElementById(i);
 const hash=async p=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p))),b=>b.toString(16)).join('');
@@ -254,15 +268,25 @@ function admin(msg=''){
   $('vb').append(btn('<i data-i=volume-2></i>Coba dengar',()=>{read_();const on=sound;sound=true;cat='';say(tx('q','cat','Where is the cat?'));sound=on}),btn('<i data-i=save></i>Simpan',async()=>{read_();say_(await save()?'Narator tersimpan.':'Gagal menyimpan.')},'on'));
  }
  if(panel==='drive'){
-  $('pn').innerHTML=`<b>Hubungkan ke Google Drive</b><ol><li>Buat folder di Drive, salin ID folder (kode setelah /folders/).</li><li>Buka script.google.com, buat project baru, tempel kode di bawah, ganti ID_FOLDER.</li><li>Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.</li><li>Salin link berakhiran /exec ke kolom di bawah.</li></ol><pre style="overflow:auto;user-select:all">function doPost(e){
-  const d=JSON.parse(e.postData.contents);
-  const m=d.data.match(/^data:(.*?);base64,(.*)$/);
-  DriveApp.getFolderById('ID_FOLDER').createFile(
-    Utilities.newBlob(Utilities.base64Decode(m[2]),m[1],d.name));
+  $('pn').innerHTML=`<b>Hubungkan ke Google Drive</b><ol><li>Buat folder di Drive, salin ID folder (kode setelah /folders/).</li><li>Buka script.google.com, buat project baru, tempel kode di bawah, ganti ID_FOLDER.</li><li>Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.</li><li>Salin link berakhiran /exec ke kolom di bawah.</li></ol><pre style="overflow:auto;user-select:all">const ID='ID_FOLDER';
+function doGet(){
+  const f=DriveApp.getFolderById(ID).getFilesByName('tebakyuk-data.json');
+  return ContentService.createTextOutput(f.hasNext()?f.next().getBlob().getDataAsString():'{}');
+}
+function doPost(e){
+  const d=JSON.parse(e.postData.contents), dir=DriveApp.getFolderById(ID);
+  if(d.state){
+    const f=dir.getFilesByName('tebakyuk-data.json'), s=JSON.stringify(d.state);
+    f.hasNext()?f.next().setContent(s):dir.createFile('tebakyuk-data.json',s);
+  }else{
+    const m=d.data.match(/^data:(.*?);base64,(.*)$/);
+    dir.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]),m[1],d.name));
+  }
   return ContentService.createTextOutput('ok');
 }</pre><p>Hanya berfungsi di versi GitHub. Jangan bagikan link /exec.</p><p><input id="du" placeholder="https://script.google.com/macros/s/.../exec"></p>`;
   $('du').value=CFG.drive||'';
-  $('pn').append(btn('<i data-i=save></i>Simpan link',async()=>{const u=$('du').value.trim();if(u&&!u.startsWith('https://script.google.com/'))return say_('Link harus dari script.google.com.');CFG.drive=u;say_(await save()?'Link tersimpan.':'Gagal menyimpan.')}));
+  $('pn').insertAdjacentHTML('beforeend',`<p>Foto buatan Anda di perangkat ini: <b>${MY.length}</b></p>`);
+  $('pn').append(btn('<i data-i=folder></i> Simpan link dan sinkronkan',async()=>{const u=$('du').value.trim();if(u&&!u.startsWith('https://script.google.com/'))return say_('Link harus dari script.google.com.');if(u!==CFG.drive)CFG.synced=false;CFG.drive=u;try{await local()}catch(e){}say_('Menyinkronkan...');const m=await pull();admin(m)},'on'));
  }
  if(sel==='Warna'){
   const d=box('edit'),have=T.Warna[1].map(x=>x[0]);
