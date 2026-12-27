@@ -123,6 +123,10 @@ body[data-tema=garis]::before{background-image:repeating-linear-gradient(45deg,#
 @keyframes glow{to{transform:translate(12%,8%) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
 @media(max-width:899px){.pick .big img{max-height:26vh}.pick .big{min-height:0}}
+h3{text-align:center}
+.grid:not(.pick){display:flex;flex-wrap:wrap;justify-content:center}
+.grid:not(.pick) .big{width:150px}
+@media(min-width:900px){.grid:not(.pick) .big{width:190px}}
 </style>
 </head>
 <body>
@@ -161,7 +165,7 @@ function home(){
  app.innerHTML='<h1>'+CFG.title+'</h1><p>Pilih permainan bersama Ayah atau Bunda.</p>';
  const G=[['Mengenal benda',k=>!['Warna','Angka','Bentuk'].includes(k)&&!k.startsWith('Suara')],['Konsep dasar',k=>['Warna','Angka','Bentuk'].includes(k)],['Tebak suara',k=>k.startsWith('Suara')]];
  G.forEach(([name,f])=>{app.insertAdjacentHTML('beforeend',`<h3>${name}</h3>`);const g=box('grid');
-  for(const k in T)if(f(k)&&T[k][1].length>1)g.append(btn(`${T[k][0]}<small>${k}</small>`,()=>{cat=k;round=0;queue=mix(T[k][1]).slice(0,20);total=queue.length;play()},'big'))});
+  for(const k in T)if(f(k)&&T[k][1].length>1)g.append(btn(`${T[k][0]}<small>${k}</small>`,()=>{cat=k;round=0;queue=mix(T[k][1]);play()},'big'))});
  const r=box('row');
  [[2,'Warna dan suara: 2'],[3,'3 gambar'],[4,'4 gambar']].forEach(([v,l])=>r.append(btn(l,()=>{n=v;home()},n===v?'on':'')));
  r.append(btn(sound?'<i data-i=volume-2></i> Suara nyala':'<i data-i=volume-x></i> Suara mati',()=>{sound=!sound;home()}));
@@ -173,7 +177,7 @@ function home(){
 <li>Jika salah, jangan bilang “bukan begitu”. Sebutkan nama gambar yang dipilih, lalu tunjukkan jawabannya bersama.</li>
 <li>Puji usahanya: “Kamu sudah mencoba, hebat!”</li>
 <li>Hubungkan dengan benda di rumah: “Mana lagi yang warnanya merah?”</li>
-<li>Satu permainan bisa sampai 20 soal. Tidak harus selesai, tekan Menu kapan saja. Terjemahkan pertanyaan bahasa Inggrisnya bila perlu.</li>
+<li>Soal berjalan terus tanpa batas. Tekan Menu untuk berhenti, idealnya setelah 5–10 menit. Terjemahkan pertanyaan bahasa Inggrisnya bila perlu.</li>
 <li>Kebanyakan permainan menampilkan 4 gambar. Untuk warna dan suara, mulai dari 2 pilihan.</li>
 <li>Berhenti kalau anak bosan atau rewel. Hindari bermain saat makan dan menjelang tidur.</li>
 <li>Jika suara tidak terdengar, bacakan sendiri dengan nada ceria.</li>
@@ -188,6 +192,11 @@ const local=()=>store('readwrite',s=>s.put({CFG,MY},'data'));
 async function save(){CFG.t=Date.now();try{await local();push();return true}catch(e){return false}}
 let pt;
 function push(){clearTimeout(pt);pt=setTimeout(()=>{if(!CFG.drive)return;const {drive,synced,...c}=CFG;fetch(drive,{method:'POST',mode:'no-cors',body:JSON.stringify({state:{CFG:c,MY}})}).catch(()=>{})},1500)}
+async function pub(){
+ try{const r=await(await fetch('data.json',{cache:'no-store'})).json();if(!(r.t>(CFG.pub||0)))return;
+  const names=r.MY.map(m=>m.n);MY=r.MY.concat(MY.filter(m=>!names.includes(m.n)));CFG={...CFG,...r.CFG,drive:CFG.drive,synced:CFG.synced,pub:r.t};await local().catch(()=>{});apply();if(app.querySelector&&app.querySelector('h3'))home()}catch(e){}
+}
+function unduh(){const {drive,synced,pub,...c}=CFG,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({t:Date.now(),CFG:c,MY})],{type:'application/json'}));a.download='data.json';a.click()}
 async function pull(){
  if(!CFG.drive)return 'Link belum diisi.';
  try{const url=CFG.drive,r=await(await fetch(url+'?t='+Date.now())).json();let send=false;
@@ -220,6 +229,7 @@ async function init(){
   const d=await store('readonly',s=>s.get('data'));
   if(d){CFG=d.CFG;MY=d.MY}}catch(e){}
  apply();home();
+ await pub();
  if(CFG.drive)pull().then(()=>{if(app.querySelector&&app.querySelector('h3'))home()});
 }
 const $=i=>document.getElementById(i);
@@ -285,7 +295,14 @@ function doPost(e){
 }</pre><p>Hanya berfungsi di versi GitHub. Jangan bagikan link /exec.</p><p><input id="du" placeholder="https://script.google.com/macros/s/.../exec"></p>`;
   $('du').value=CFG.drive||'';
   $('pn').insertAdjacentHTML('beforeend',`<p>Foto buatan Anda di perangkat ini: <b>${MY.length}</b></p>`);
-  $('pn').append(btn('<i data-i=folder></i> Simpan link dan sinkronkan',async()=>{const u=$('du').value.trim();if(u&&!u.startsWith('https://script.google.com/'))return say_('Link harus dari script.google.com.');if(u!==CFG.drive)CFG.synced=false;CFG.drive=u;try{await local()}catch(e){}say_('Menyinkronkan...');const m=await pull();admin(m)},'on'));
+  $('pn').append(btn('<i data-i=folder></i> Simpan link dan sinkronkan',async()=>{const u=$('du').value.trim();if(u&&!u.startsWith('https://script.google.com/'))return say_('Link harus dari script.google.com.');if(u!==CFG.drive)CFG.synced=false;CFG.drive=u;try{await local()}catch(e){}say_('Menyinkronkan...');let m=await pull();admin(m);if(!m.startsWith('Tersambung'))return;
+   $('m').textContent=m+' Memeriksa kiriman ke Drive...';await new Promise(r=>setTimeout(r,8000));
+   try{const r=await(await fetch(CFG.drive+'?t='+Date.now())).json();m=r.CFG?'Data ada di Drive (tebakyuk-data.json): '+r.MY.length+' foto.':'GAGAL: Drive masih kosong. Perbarui kode skrip lalu Deploy versi baru.'}catch(e){m='Kiriman tidak bisa diperiksa. Periksa deployment.'}
+   if($('m'))$('m').textContent=m},'on'));
+ }
+ if(panel==='drive'){
+  $('pn').insertAdjacentHTML('afterbegin','<b>Kirim ke semua perangkat lewat GitHub</b><p>Tekan tombol ini di perangkat yang fotonya sudah benar, lalu unggah data.json ke repository GitHub, sejajar dengan index.html. Foto di dalamnya akan bisa dilihat umum.</p><p><button id="ud" class="on">Unduh data.json</button></p><hr>');
+  $('ud').onclick=()=>{if(!MY.length)return say_('Belum ada foto buatan Anda di browser ini.');unduh();say_('data.json diunduh, berisi '+MY.length+' foto. Unggah ke GitHub.')};
  }
  if(sel==='Warna'){
   const d=box('edit'),have=T.Warna[1].map(x=>x[0]);
@@ -349,7 +366,7 @@ function near(t,items){
 }
 function play(){
  stop();
- if(round===total)return done();
+ if(round>=queue.length)queue=queue.concat(mix(T[cat][1]));
  const items=T[cat][1],snd=cat.startsWith('Suara');
  target=queue[round];locked=false;
  let q=snd?'Listen! What makes this sound?':cat==='Warna'?`Where is ${target[0]}?`:cat==='Angka'?`Can you find ${target[0]}?`:`Where is the ${target[0]}?`;
@@ -358,7 +375,7 @@ function play(){
  app.innerHTML='';
  const top=box('row');
  top.append(btn('<i data-i=house></i> Menu',home),btn('<i data-i=volume-2></i> Ulangi',ask));
- app.insertAdjacentHTML('beforeend',`<h2>${q}</h2><div>Soal ${round+1} dari ${total} <i data-i=star></i> ${round}</div>`);
+ app.insertAdjacentHTML('beforeend',`<h2>${q}</h2><div>Soal ${round+1} <i data-i=star></i> ${round}</div>`);
  const k4=cat==='Warna'||snd?n:4;
  const g=box('grid pick'),msg=box('');g.style.setProperty('--n',k4);msg.setAttribute('aria-live','polite');
  mix([target,...(k4===4&&!snd&&cat!=='Warna'?near(target,items):mix(items.filter(i=>i!==target)).slice(0,k4-1))]).forEach(it=>{
@@ -391,9 +408,9 @@ init();
 (()=>{const app=document.getElementById('app');
 const info=t=>app.innerHTML='<p>'+t+'</p>';
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(f);document.body.append(s)});
-info('Memuat foto (1 dari 2)...');
-const slow=setTimeout(()=>app.insertAdjacentHTML('beforeend','<p>Koneksi lambat, mohon tunggu.</p>'),15000);
-load('foto.js').then(()=>{info('Memuat suara (2 dari 2)...');return load('suara.js')}).then(()=>{clearTimeout(slow);const s=document.createElement('script');s.textContent=document.getElementById('kode').textContent;document.body.append(s)})
+app.innerHTML='<style>.bb{display:flex;gap:12px;justify-content:center;align-items:flex-end;height:70vh;padding-bottom:35vh}.bb i{width:22px;height:22px;border-radius:50%;background:var(--accent);animation:bb .6s ease-in-out infinite alternate}.bb i:nth-child(2){animation-delay:.2s}.bb i:nth-child(3){animation-delay:.4s}@keyframes bb{to{transform:translateY(-32px)}}</style><div class="bb" role="status" aria-label="Memuat"><i></i><i></i><i></i></div>';
+const slow=0;
+load('foto.js').then(()=>{return load('suara.js')}).then(()=>{clearTimeout(slow);const s=document.createElement('script');s.textContent=document.getElementById('kode').textContent;document.body.append(s)})
 .catch(f=>{clearTimeout(slow);info('File <b>'+f+'</b> tidak ditemukan atau gagal dimuat. Pastikan semua isi zip diunggah sejajar dengan index.html, lalu muat ulang halaman.')});
 })();
 </script>
