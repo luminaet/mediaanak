@@ -159,7 +159,7 @@ function say(t){voice.pause();const rk=LG()+'|'+t;if(sound&&VOICE[rk]&&!(CFG.v&&
 function ding(){if(!sound)return;try{ac=ac||new AudioContext();[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)})}catch(e){}}
 function btn(html,fn,cls=''){const b=document.createElement('button');b.innerHTML=html;b.className=cls;b.onclick=fn;return b}
 function box(cls){const d=document.createElement('div');d.className=cls;app.append(d);return d}
-function stop(){voice.pause();if(clip)clip.pause();if(window.speechSynthesis)speechSynthesis.cancel()}
+function stop(){giliran++;voice.pause();if(clip)clip.pause();if(window.speechSynthesis)speechSynthesis.cancel()}
 function home(){
  stop();
  app.innerHTML='<h1>'+CFG.title+'</h1><p>Pilih permainan bersama Ayah atau Bunda.</p>';
@@ -364,6 +364,14 @@ function near(t,items){
  const score=i=>{if(cat==='Angka')return Math.abs(NUM.indexOf(i[0])-NUM.indexOf(t[0]));const b=SIG[i[0]]&&SIG[i[0]].d;let d=300;if(a&&b)d=a.reduce((s,v,j)=>s+Math.abs(v-b[j]),0)/48;return(g&&g.includes(i[0])?0:1000)+d};
  return mix(items.filter(i=>i[0]!==t[0]).map(i=>[score(i),i]).sort((x,y)=>x[0]-y[0]).slice(0,6).map(x=>x[1])).slice(0,3);
 }
+const ALIAS={"tricycle": "_i:rickshaw", "bee": "_serangga", "dragonfly": "_serangga", "grasshopper": "_jangkrik", "parrot": "_burung", "ship": "_ombak", "canoe": "_ombak", "sailboat": "_ombak", "lifeboat": "_ombak", "cruise ship": "_ombak", "submarine": "_ombak", "speedboat": "_mesin", "tractor": "_mesin", "forklift": "_mesin", "moving truck": "_mesin", "tank": "_mesin", "go kart": "_mesin", "moped": "_mesin", "scooter": "_mesin", "taxi": "car", "minibus": "car", "jeep": "car", "pickup truck": "car", "school bus": "car", "camper van": "car", "golf cart": "car", "fire truck": "ambulance", "police car": "ambulance", "fast train": "train", "steam train": "train", "tram": "train", "airship": "airplane", "rocket": "airplane", "truck": "motorcycle", "rooster": "chicken", "hen": "chicken"};
+let giliran=0;
+function bunyi(n){
+ if(!sound||!/Hewan|Kendaraan|hewan|kendaraan/.test(cat))return;
+ const g=++giliran,src=SND[n]||SND[ALIAS[n]]||SND['_i:'+n];
+ const tunggu=()=>{if(g!==giliran)return;if(!voice.paused&&!voice.ended||window.speechSynthesis&&speechSynthesis.speaking)return setTimeout(tunggu,150);if(src){clip=new Audio(src);clip.play().catch(()=>{})}};
+ setTimeout(tunggu,300);
+}
 function play(){
  stop();
  if(round>=queue.length)queue=queue.concat(mix(T[cat][1]));
@@ -384,11 +392,11 @@ function play(){
    if(it===target){
     locked=true;b.classList.add('ok');ding();
     stop();const t=tx('ok',it[0],`Great job! It's ${it[0]}!`);
-    msg.innerHTML=`<h2>${t}</h2>`;say(t);round++;
+    msg.innerHTML=`<h2>${t}</h2>`;say(t);bunyi(it[0]);round++;
     msg.append(btn('Lanjut',play,'on'));
    }else{
     b.classList.add('no');
-    stop();const t=tx('no',it[0],`That's ${it[0]}. Try again!`);msg.textContent=t;say(t);
+    stop();const t=tx('no',it[0],`That's ${it[0]}. Try again!`);msg.textContent=t;say(t);bunyi(it[0]);
    }
   },'big');
   b.setAttribute('aria-label',it[0]);g.append(b);
