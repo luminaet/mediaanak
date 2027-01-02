@@ -352,8 +352,8 @@ function doPost(e){
 const W={};'red|merah|abang;blue|biru;yellow|kuning;green|hijau|ijo;black|hitam|ireng;white|putih;orange|oranye|oren;purple|ungu|wungu;pink|merah muda|jambon;brown|cokelat|soklat;gray|abu-abu;navy|biru tua;sky blue|biru langit;turquoise|pirus;cyan|sian;teal|hijau kebiruan;lime|hijau limau;olive|hijau zaitun;maroon|merah marun;crimson|merah tua;coral|koral;salmon|merah salem;gold|emas|mas;silver|perak|salaka;beige|krem;khaki|khaki;lavender|lavender;violet|violet;indigo|nila;magenta|magenta;peach|persik;mint|hijau mint;one|satu|siji;two|dua|loro;three|tiga|telu;four|empat|papat;five|lima;six|enam|enem;seven|tujuh|pitu;eight|delapan|wolu;nine|sembilan|sanga;ten|sepuluh;circle|lingkaran|bunder;triangle|segitiga;square|persegi;rectangle|persegi panjang;oval|oval;diamond|belah ketupat;star|bintang|lintang;heart|hati|ati;cat|kucing;dog|anjing|asu;chicken|ayam|pitik;duck|bebek;goose|angsa|banyak;horse|kuda|jaran;buffalo|kerbau|kebo;fish|ikan|iwak;snake|ular|ula;crocodile|buaya|baya;butterfly|kupu-kupu|kupu;bee|lebah|tawon;ant|semut;snail|siput|bekicot;dragonfly|capung|kinjeng;grasshopper|belalang|walang;ladybug|kumbang koksi;parrot|burung nuri|manuk nuri;tiger|harimau|macan;frog|katak|kodok;hippo|kuda nil;panda|panda;peacock|burung merak|manuk merak;ostrich|burung unta;penguin|penguin;pelican|burung pelikan;komodo dragon|komodo;lizard|kadal;crab|kepiting|yuyu;starfish|bintang laut;spider|laba-laba|angga-angga;hornbill|burung rangkong;toucan|burung tukan;koala|koala;flamingo|flamingo;sheep|domba|wedhus gembel;cow|sapi;pig|babi|celeng;crow|gagak;car|mobil|montor;minibus|minibus;rickshaw|becak;ambulance|ambulans;fire truck|mobil pemadam;police car|mobil polisi;taxi|taksi;pickup truck|mobil bak;truck|truk|trek;tractor|traktor;forklift|forklift;airplane|pesawat|montor mabur;ship|kapal|prau layar;speedboat|perahu cepat;canoe|kano;train|kereta api|sepur;fast train|kereta cepat|sepur cepet;jeep|jip;school bus|bus sekolah;bicycle|sepeda|pit;motorcycle|sepeda motor|pit montor;helicopter|helikopter;horse cart|delman|dhokar;ox cart|gerobak sapi|cikar;go kart|gokar;golf cart|mobil golf;tank|tank;moving truck|truk boks;camper van|mobil karavan;steam train|kereta uap|sepur uap;tram|trem;airship|balon udara besar;hot air balloon|balon udara;rocket|roket;submarine|kapal selam;sailboat|perahu layar|prau layar;lifeboat|sekoci;cruise ship|kapal pesiar;banana|pisang|gedhang;apple|apel;mango|mangga|pelem;papaya|pepaya|kates;rambutan|rambutan;watermelon|semangka;melon|melon;orange fruit|jeruk;lemon|lemon;lime fruit|jeruk nipis|jeruk pecel;pineapple|nanas;strawberry|stroberi;avocado|alpukat|alpokat;guava|jambu biji|jambu kluthuk;snake fruit|salak;mangosteen|manggis;lychee|leci;star fruit|belimbing|blimbing;passion fruit|markisa;dragon fruit|buah naga|woh naga;pear|pir;peach fruit|persik;kiwi|kiwi;pomegranate|delima|dlima;coconut|kelapa|klapa;dates|kurma;plum|plum;tomato|tomat;pomelo|jeruk bali;persimmon|kesemek;jackfruit|nangka;custard apple|srikaya;mosque|masjid|mesjid;church|gereja|greja;temple|candi;palace|istana|kraton'.split(';').forEach(x=>{const [e,i,j]=x.split('|');W[e]={id:i,jv:j||i}});
 const SEN={id:{q:'Mana {nama}?',ok:'Hebat! Ini {nama}!',no:'Itu {nama}. Coba lagi, ya!',s:'Dengarkan! Ini suara apa?'},jv:{q:'Endi {nama}?',ok:'Pinter! Iki {nama}!',no:'Kuwi {nama}. Coba maneh, ya!',s:'Rungokna! Iki swara apa?'}};
 const LG=()=>(CFG.v&&CFG.v.lang)||'en';
-const word=n=>{const l=LG();if(l==='en')return n;const k=cat==='Buah'&&W[n+' fruit']?n+' fruit':n;return W[k]?W[k][l]:n};
-const tx=(k,n,d)=>{const t=(CFG.v&&CFG.v[k])||(SEN[LG()]&&SEN[LG()][k]);return t?t.split('{nama}').join(word(n)):d};
+const word=n=>{const l=LG(),x=n.toLowerCase(),k=cat==='Buah'&&W[x+' fruit']?x+' fruit':W[x]?x:Object.keys(W).find(e=>W[e].id===x)||Object.keys(W).find(e=>W[e].jv===x);if(!k)return n;return l==='en'?k.replace(/ fruit$/,''):W[k][l]};
+const tx=(k,n,d)=>{const t=(CFG.v&&CFG.v[k])||(SEN[LG()]&&SEN[LG()][k]);return t?t.split('{nama}').join(word(n)):n?d.split(n).join(word(n)):d};
 const COL={navy:'#0b2a6f','sky blue':'#6ec6f0',turquoise:'#30d5c8',cyan:'#00e5ff',teal:'#00796b',lime:'#aeea00',olive:'#808000',maroon:'#800000',crimson:'#c2103a',coral:'#ff7f50',salmon:'#fa8072',gold:'#e0b000',silver:'#c0c0c0',beige:'#f0e4c2',khaki:'#c3b091',lavender:'#c9b6f2',violet:'#8f5bd6',indigo:'#3f2a9d',magenta:'#e6007e',peach:'#ffcba4',mint:'#a8e6cf'};
 const THEMES={'':'Terang',angkasa:'Angkasa',malam:'Malam',laut:'Bawah laut',alam:'Alam',cahaya:'Cahaya bergerak',permen:'Permen',pantai:'Pantai',senja:'Senja',salju:'Salju turun',hujan:'Hujan',balon:'Balon terbang',pelangi:'Pelangi',confetti:'Konfeti',aurora:'Aurora',hutan:'Hutan malam',sawah:'Sawah',kotak:'Kotak pastel',garis:'Garis ceria'};
 const GRP=['chicken,duck,goose,parrot,peacock,ostrich,penguin,pelican,hornbill,toucan,flamingo,crow','butterfly,bee,ant,snail,dragonfly,grasshopper,ladybug,spider','snake,crocodile,komodo dragon,lizard,frog,turtle','fish,crab,starfish','cat,dog,horse,buffalo,cow,sheep,goat,pig,tiger,lion,hippo,panda,koala,elephant,rabbit,monkey','car,minibus,ambulance,taxi,police car,jeep,school bus,camper van','truck,pickup truck,fire truck,moving truck,tractor,forklift,tank,golf cart,go kart','motorcycle,bicycle,rickshaw,horse cart,ox cart,scooter,becak','ship,speedboat,canoe,submarine,sailboat,lifeboat,cruise ship','airplane,helicopter,airship,hot air balloon,rocket','train,fast train,steam train,tram','orange,lemon,lime,pomelo,melon,mango,persimmon','apple,tomato,pomegranate,peach,plum,pear,guava,mangosteen','banana,star fruit,pineapple,papaya,jackfruit,custard apple','strawberry,lychee,rambutan,dragon fruit,snake fruit,dates','watermelon,coconut,avocado,kiwi,passion fruit','mosque,church,temple,palace','circle,oval,heart','square,rectangle,diamond','triangle,star'].map(x=>x.split(','));
@@ -366,10 +366,16 @@ function near(t,items){
 }
 const ALIAS={"tricycle": "_i:rickshaw", "bee": "_serangga", "dragonfly": "_serangga", "grasshopper": "_jangkrik", "parrot": "_burung", "ship": "_ombak", "canoe": "_ombak", "sailboat": "_ombak", "lifeboat": "_ombak", "cruise ship": "_ombak", "submarine": "_ombak", "speedboat": "_mesin", "tractor": "_mesin", "forklift": "_mesin", "moving truck": "_mesin", "tank": "_mesin", "go kart": "_mesin", "moped": "_mesin", "scooter": "_mesin", "taxi": "car", "minibus": "car", "jeep": "car", "pickup truck": "car", "school bus": "car", "camper van": "car", "golf cart": "car", "fire truck": "ambulance", "police car": "ambulance", "fast train": "train", "steam train": "train", "tram": "train", "airship": "airplane", "rocket": "airplane", "truck": "motorcycle", "rooster": "chicken", "hen": "chicken"};
 let giliran=0;
+function ulang(main,sisa){
+ let g=giliran;
+ const sibuk=()=>!voice.paused&&!voice.ended||clip&&!clip.paused&&!clip.ended||window.speechSynthesis&&speechSynthesis.speaking;
+ const tunggu=()=>{if(g!==giliran)return;if(sibuk())return setTimeout(tunggu,200);if(sisa-->0)setTimeout(()=>{if(g!==giliran)return;main();g=giliran;setTimeout(tunggu,400)},3000)};
+ setTimeout(tunggu,400);
+}
 function bunyi(n){
  if(!sound||!/Hewan|Kendaraan|hewan|kendaraan/.test(cat))return;
  const g=++giliran,src=SND[n]||SND[ALIAS[n]]||SND['_i:'+n];
- const tunggu=()=>{if(g!==giliran)return;if(!voice.paused&&!voice.ended||window.speechSynthesis&&speechSynthesis.speaking)return setTimeout(tunggu,150);if(src){clip=new Audio(src);clip.play().catch(()=>{})}};
+ const tunggu=()=>{if(g!==giliran)return;if(!voice.paused&&!voice.ended||window.speechSynthesis&&speechSynthesis.speaking)return setTimeout(tunggu,150);if(src){const putar=()=>{clip=new Audio(src);clip.play().catch(()=>{})};putar();ulang(putar,2)}};
  setTimeout(tunggu,300);
 }
 function play(){
@@ -382,7 +388,7 @@ function play(){
  const ask=()=>{if(!snd){const r=CFG.rec&&CFG.rec[LG()+':'+target[0]];if(r&&sound){stop();voice.src=r;voice.play().catch(()=>{});return}return say(q)}stop();clip=new Audio(SND[target[0]]);clip.play().catch(()=>{})};
  app.innerHTML='';
  const top=box('row');
- top.append(btn('<i data-i=house></i> Menu',home),btn('<i data-i=volume-2></i> Ulangi',ask));
+ top.append(btn('<i data-i=house></i> Menu',home),btn('<i data-i=volume-2></i> Ulangi',()=>{stop();ask();ulang(ask,2)}));
  app.insertAdjacentHTML('beforeend',`<h2>${q}</h2><div>Soal ${round+1} <i data-i=star></i> ${round}</div>`);
  const k4=cat==='Warna'||snd?n:4;
  const g=box('grid pick'),msg=box('');g.style.setProperty('--n',k4);msg.setAttribute('aria-live','polite');
@@ -401,7 +407,7 @@ function play(){
   },'big');
   b.setAttribute('aria-label',it[0]);g.append(b);
  });
- ask();
+ ask();ulang(ask,2);
 }
 function done(){
  const act='Cari benda, hewan, atau bunyi serupa di sekitar rumah.';
