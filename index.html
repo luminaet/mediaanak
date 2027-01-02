@@ -199,13 +199,14 @@ async function pub(){
 function unduh(){const {drive,synced,pub,...c}=CFG,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({t:Date.now(),CFG:c,MY})],{type:'application/json'}));a.download='data.json';a.click()}
 async function pull(){
  if(!CFG.drive)return 'Link belum diisi.';
- try{const url=CFG.drive,r=await(await fetch(url+'?t='+Date.now())).json();let send=false;
+ let tahap='Link tidak bisa dihubungi: cek internet, link /exec, akses Anyone, atau skripnya error. Pastikan memakai game versi GitHub';
+ try{const url=CFG.drive,res=await fetch(url+'?t='+Date.now());tahap='Skrip membalas, tetapi bukan data: biasanya halaman error atau login Google';const r=await res.json();tahap='Data terbaca, tetapi gagal diproses di perangkat ini';let send=false;
   if(!r.CFG)send=true;
   else if(!CFG.synced){const names=MY.map(m=>m.n);MY=r.MY.filter(m=>!names.includes(m.n)).concat(MY);CFG={...CFG,...r.CFG,menus:[...new Set([...(r.CFG.menus||[]),...CFG.menus])],hidden:[...new Set([...(r.CFG.hidden||[]),...CFG.hidden])],rec:{...r.CFG.rec,...CFG.rec}};send=true}
   else if((r.CFG.t||0)>(CFG.t||0)){CFG={...r.CFG};MY=r.MY}
   else if((CFG.t||0)>(r.CFG.t||0))send=true;
   CFG.drive=url;CFG.synced=true;if(send)CFG.t=Date.now();await local();if(send)push();apply();
-  return 'Tersambung. '+MY.length+' foto buatan Anda.'}catch(e){return 'Drive tidak bisa dibaca. Periksa link, kode skrip, dan deployment.'}
+  return 'Tersambung. '+MY.length+' foto buatan Anda.'}catch(e){return 'Drive tidak bisa dibaca. '+tahap+'. Rincian: '+String(e.message).replace(/[<>&]/g,'')}
 }
 const NL={};
 function loadNarr(l){if(NL[l])return;NL[l]=1;window.NARR=VOICE;const s=document.createElement("script");s.src="narator-"+l+".js";s.onerror=()=>{NL[l]=0};document.body.append(s)}
